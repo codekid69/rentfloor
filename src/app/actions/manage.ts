@@ -1,7 +1,6 @@
 "use server";
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { leases, payments, properties, requests, tenants, units } from "@/db/schema";
@@ -52,8 +51,7 @@ export async function deleteProperty(_: FormState, form: FormData): Promise<Form
     where u.property_id = ${pid.data} and l.status = 'active' limit 1`)) as unknown as unknown[];
   if (active) return { error: "End the active leases in this property before deleting it." };
   await db.delete(properties).where(eq(properties.id, pid.data));
-  revalidatePath("/", "layout");
-  redirect("/properties?deleted=1");
+  return done("Property deleted.", "/properties", "/dashboard");
 }
 
 /* ----------------------------------- units ----------------------------------- */

@@ -34,7 +34,7 @@ export function PropertyDialog({ property, trigger }: { property?: Prop; trigger
 export function DeletePropertyDialog({ id, name }: { id: string; name: string }) {
   return (
     <ActionDialog title={`Delete ${name}?`} description="This removes the property, its units and their rent history. It cannot be undone."
-      action={deleteProperty} submitLabel="Delete property" submitVariant="danger"
+      action={deleteProperty} submitLabel="Delete property" submitVariant="danger" redirectTo="/properties"
       trigger={<Button variant="ghost" className="text-brick hover:bg-brick-soft hover:text-brick">Delete</Button>}>
       <input type="hidden" name="id" value={id} />
     </ActionDialog>

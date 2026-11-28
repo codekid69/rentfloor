@@ -2,6 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { FormState } from "@/app/actions/guards";
 import { Button } from "./button";
@@ -22,13 +23,15 @@ function Submit({ label, variant, pending }: { label: string; variant?: "primary
  * success closes it and shows a toast with the action's own message.
  */
 export function ActionDialog({
-  trigger, title, description, action, submitLabel, submitVariant, children, wide,
+  trigger, title, description, action, submitLabel, submitVariant, children, wide, redirectTo,
 }: {
+  redirectTo?: string;
   trigger: React.ReactNode; title: string; description?: string; action: Action;
   submitLabel: string; submitVariant?: "primary" | "danger" | "brass"; children: React.ReactNode; wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const [error, setError] = useState<string>();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useSheetDrag(panel, () => setOpen(false));
@@ -38,10 +41,18 @@ export function ActionDialog({
   // effect could run.
   const submit = (data: FormData) =>
     startTransition(async () => {
-      const res = await action({}, data);
+      let res: FormState;
+      try {
+        res = await action({}, data);
+      } catch {
+        // Network drop or server crash: keep the form open with what was typed.
+        setError("The server did not respond, so nothing was saved. Check your connection and try again.");
+        return;
+      }
       if (res.ok) {
         setOpen(false);
         toast.success(res.message ?? "Saved.");
+        if (redirectTo) router.push(redirectTo);
       } else {
         setError(res.error ?? "That did not save. Try again.");
       }

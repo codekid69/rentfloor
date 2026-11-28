@@ -5,7 +5,7 @@
  * Needs Chromium once: npx playwright install chromium. It uses the demo accounts (and resets them)
  * and creates throwaway sign-ups with @example.com emails.
  */
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 const BASE = process.argv[2] || 'http://localhost:3000';
 const stamp = String(process.argv[3] || Date.now());
 const results = [];
@@ -14,7 +14,7 @@ const toast = (p, text) => p.getByText(text).first().waitFor({ timeout: 15000 })
 const dialog = (p) => p.getByRole('dialog');
 
 (async () => {
-  const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const b = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   p.setDefaultTimeout(20000);
   PAGE = p;
@@ -55,6 +55,19 @@ const dialog = (p) => p.getByRole('dialog');
     await p.getByRole('button', { name: 'Add unit' }).first().click();
     if (await dialog(p).getByRole('alert').count()) throw new Error('stale error on reopen');
     await dialog(p).getByRole('button', { name: 'Cancel' }).click();
+  });
+  await step('save while offline shows an error and keeps input', async () => {
+    await p.goto(BASE + '/tenants');
+    await p.getByRole('button', { name: 'Add tenant' }).first().click();
+    const d = dialog(p);
+    await d.getByLabel('Full name').fill('Offline Person');
+    await d.getByLabel('Email').fill(`offline.${stamp}@example.com`);
+    await p.context().setOffline(true);
+    await d.getByRole('button', { name: 'Add tenant' }).click();
+    await d.getByRole('alert').filter({ hasText: 'did not respond' }).waitFor();
+    await p.context().setOffline(false);
+    if (await d.getByLabel('Full name').inputValue() !== 'Offline Person') throw new Error('input lost');
+    await d.getByRole('button', { name: 'Cancel' }).click();
   });
   await step('add tenant', async () => {
     await p.goto(BASE + '/tenants');
@@ -129,6 +142,9 @@ const dialog = (p) => p.getByRole('dialog');
     await p.getByRole('button', { name: 'Delete' }).first().click();
     await dialog(p).getByRole('button', { name: 'Delete property' }).click();
     await p.waitForURL(/\/properties(\?|$)/);
+    await p.getByRole('heading', { name: 'Properties', exact: true }).waitFor();
+    await p.getByRole('button', { name: 'Add property' }).first().waitFor();
+    await toast(p, 'Property deleted.');
     if (await p.getByText('Neem Tree Homes').count()) throw new Error('still listed');
   });
   await step('tenant reports repair, manager resolves it', async () => {
