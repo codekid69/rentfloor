@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# project-local Vercel login (personal account)
+.vercel-auth/
+.vercel

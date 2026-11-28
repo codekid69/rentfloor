@@ -1,5 +1,6 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "@/db";
 import { todayIST } from "./utils";
 
@@ -15,11 +16,14 @@ export type UnitState = "vacant" | "paid" | "due" | "overdue";
  * month (capped at the lease end). Safe to call on every page load: the (lease_id, period) unique
  * index turns repeats into no-ops.
  */
-export async function ensureCharges(scope: { ownerId: string } | { tenantUserId: string }) {
+export function ensureCharges(scope: { ownerId: string } | { tenantUserId: string }) {
+  return "ownerId" in scope ? ensureFor("owner", scope.ownerId) : ensureFor("tenant", scope.tenantUserId);
+}
+
+// React cache: runs at most once per request even when several queries on a page ask for it.
+const ensureFor = cache(async (kind: "owner" | "tenant", id: string) => {
   const today = todayIST();
-  const where = "ownerId" in scope
-    ? sql`p.owner_id = ${scope.ownerId}`
-    : sql`t.user_id = ${scope.tenantUserId}`;
+  const where = kind === "owner" ? sql`p.owner_id = ${id}` : sql`t.user_id = ${id}`;
   await db.execute(sql`
     insert into charges (lease_id, period, amount, due_date)
     select l.id, to_char(m, 'YYYY-MM'), l.monthly_rent,
@@ -34,7 +38,7 @@ export async function ensureCharges(scope: { ownerId: string } | { tenantUserId:
       interval '1 month') m
     where l.status = 'active' and ${where}
     on conflict (lease_id, period) do nothing`);
-}
+});
 
 // paid amount per charge, joined in as `pd`
 const PAID = sql`left join (select charge_id, sum(amount)::int as paid from payments group by charge_id) pd on pd.charge_id = c.id`;

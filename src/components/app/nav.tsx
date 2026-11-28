@@ -20,7 +20,7 @@ export function SideNav({ badges }: { badges: Partial<Record<string, number>> })
         const active = path === href || path.startsWith(`${href}/`);
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={cn("flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+            className={cn("press flex h-9 items-center gap-3 rounded-lg px-3 text-sm",
               active ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:bg-sunken hover:text-ink")}>
             <Icon className={cn("size-4", active && "text-brass")} aria-hidden />
             <span className="flex-1">{label}</span>
@@ -35,7 +35,7 @@ export function SideNav({ badges }: { badges: Partial<Record<string, number>> })
 export function TabBar({ badges }: { badges: Partial<Record<string, number>> }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 chrome border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-5">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = path === href || path.startsWith(`${href}/`);

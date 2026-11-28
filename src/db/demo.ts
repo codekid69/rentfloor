@@ -32,16 +32,22 @@ export function resetDemo(db: PostgresJsDatabase<typeof s>) {
 
 async function build(db: Tx) {
   const today = todayIST();
+  // Keep the two demo user rows (so other reviewers stay signed in) and rebuild everything they own.
   const hash = await bcrypt.hash(randomBytes(18).toString("base64"), 10);
-  await db.delete(s.users).where(inArray(s.users.email, [DEMO_MANAGER, DEMO_TENANT]));
-
-  const [mgr] = await db.insert(s.users).values({ email: DEMO_MANAGER, name: "Ritika Sharma", passwordHash: hash, role: "manager" }).returning();
-  const [tenUser] = await db.insert(s.users).values({ email: DEMO_TENANT, name: "Arjun Mehta", passwordHash: hash, role: "tenant" }).returning();
+  const upsertUser = async (email: string, name: string, role: "manager" | "tenant") => {
+    const [u] = await db.insert(s.users).values({ email, name, passwordHash: hash, role })
+      .onConflictDoUpdate({ target: s.users.email, set: { name, role } }).returning();
+    return u!;
+  };
+  const mgr = await upsertUser(DEMO_MANAGER, "Ritika Sharma", "manager");
+  const tenUser = await upsertUser(DEMO_TENANT, "Arjun Mehta", "tenant");
+  await db.delete(s.properties).where(sql`${s.properties.ownerId} = ${mgr.id}`);
+  await db.delete(s.tenants).where(sql`${s.tenants.ownerId} = ${mgr.id}`);
 
   const props = await db.insert(s.properties).values([
-    { ownerId: mgr!.id, name: "Lotus Residency", address: "B-14, Press Enclave Marg, Saket", city: "New Delhi" },
-    { ownerId: mgr!.id, name: "Palm Grove Apartments", address: "212, 12th Main Road, Indiranagar", city: "Bengaluru" },
-    { ownerId: mgr!.id, name: "Kesar Villas", address: "Plot 7, Sector 57, Golf Course Ext. Road", city: "Gurugram" },
+    { ownerId: mgr.id, name: "Lotus Residency", address: "B-14, Press Enclave Marg, Saket", city: "New Delhi" },
+    { ownerId: mgr.id, name: "Palm Grove Apartments", address: "212, 12th Main Road, Indiranagar", city: "Bengaluru" },
+    { ownerId: mgr.id, name: "Kesar Villas", address: "Plot 7, Sector 57, Golf Course Ext. Road", city: "Gurugram" },
   ]).returning();
   const [lotus, palm, kesar] = props as [typeof props[0], typeof props[0], typeof props[0]];
 
@@ -76,7 +82,7 @@ async function build(db: Tx) {
     ["Tanvi Desai", "tanvi.desai@example.com", "+91 98200 74419"],
   ];
   const ts = await db.insert(s.tenants).values(people.map(([name, email, phone]) => ({
-    ownerId: mgr!.id, name, email, phone, userId: email === DEMO_TENANT ? tenUser!.id : null,
+    ownerId: mgr.id, name, email, phone, userId: email === DEMO_TENANT ? tenUser.id : null,
   }))).returning();
   const t = (name: string) => ts.find((x) => x.name === name)!;
 
@@ -128,28 +134,28 @@ async function build(db: Tx) {
     if (who === "Ishita Bose" && c.period === period) return; // late this month
     if (who === "Arjun Mehta" && c.period === period) return; // demo tenant has rent to pay
     if (who === "Farhan Qureshi" && c.period === period) {
-      pays.push({ chargeId: c.id, amount: 20000, method: "upi", reference: "UPI 4471", paidOn: addDays(c.dueDate, 2), recordedBy: mgr!.id });
+      pays.push({ chargeId: c.id, amount: 20000, method: "upi", reference: "UPI 4471", paidOn: addDays(c.dueDate, 2), recordedBy: mgr.id });
       return; // part paid
     }
     const late = i % 7 === 0 ? 4 : -(i % 3);
     pays.push({
       chargeId: c.id, amount: c.amount, method: methods[i % methods.length]!,
       reference: i % 3 === 0 ? `UTR${(900000 + i * 7919) % 999999}` : null,
-      paidOn: addDays(c.dueDate, late) > today ? today : addDays(c.dueDate, late), recordedBy: mgr!.id,
+      paidOn: addDays(c.dueDate, late) > today ? today : addDays(c.dueDate, late), recordedBy: mgr.id,
     });
   });
   for (let i = 0; i < pays.length; i += 100) await db.insert(s.payments).values(pays.slice(i, i + 100));
 
   const ago = (d: number) => new Date(Date.now() - d * 86_400_000);
   await db.insert(s.requests).values([
-    { unitId: unit("202", lotus.id).id, createdBy: tenUser!.id, title: "Kitchen sink is leaking", description: "Water drips from the pipe under the sink. I have put a bucket for now.", priority: "normal", status: "in_progress", assignee: "Ramesh (plumber)", createdAt: ago(3), updatedAt: ago(1) },
-    { unitId: unit("302", lotus.id).id, createdBy: mgr!.id, title: "No hot water in master bathroom", description: "Geyser trips the MCB when switched on.", priority: "urgent", status: "open", createdAt: ago(1), updatedAt: ago(1) },
-    { unitId: unit("2A", palm.id).id, createdBy: mgr!.id, title: "AC not cooling in bedroom", description: "Tenant reports the split AC runs but blows warm air. Likely gas refill.", priority: "normal", status: "open", createdAt: ago(2), updatedAt: ago(2) },
-    { unitId: unit("Villa 1", kesar.id).id, createdBy: mgr!.id, title: "Garden sprinkler timer reset", description: "", priority: "low", status: "open", createdAt: ago(6), updatedAt: ago(6) },
-    { unitId: unit("102", lotus.id).id, createdBy: mgr!.id, title: "Main door lock jammed", description: "Key turns halfway. Tenant is using the back door.", priority: "urgent", status: "in_progress", assignee: "Suresh Locksmith", createdAt: ago(1), updatedAt: ago(0) },
-    { unitId: unit("1B", palm.id).id, createdBy: mgr!.id, title: "Repaint living room wall", description: "Seepage marks after the monsoon.", priority: "low", status: "resolved", assignee: "Shree Painters", createdAt: ago(40), updatedAt: ago(30) },
-    { unitId: unit("202", lotus.id).id, createdBy: tenUser!.id, title: "Balcony light not working", description: "", priority: "low", status: "resolved", assignee: "Building electrician", createdAt: ago(25), updatedAt: ago(22) },
-    { unitId: unit("Villa 3", kesar.id).id, createdBy: mgr!.id, title: "Water purifier service due", description: "Annual RO service.", priority: "low", status: "resolved", assignee: "Aquaguard", createdAt: ago(15), updatedAt: ago(12) },
+    { unitId: unit("202", lotus.id).id, createdBy: tenUser.id, title: "Kitchen sink is leaking", description: "Water drips from the pipe under the sink. I have put a bucket for now.", priority: "normal", status: "in_progress", assignee: "Ramesh (plumber)", createdAt: ago(3), updatedAt: ago(1) },
+    { unitId: unit("302", lotus.id).id, createdBy: mgr.id, title: "No hot water in master bathroom", description: "Geyser trips the MCB when switched on.", priority: "urgent", status: "open", createdAt: ago(1), updatedAt: ago(1) },
+    { unitId: unit("2A", palm.id).id, createdBy: mgr.id, title: "AC not cooling in bedroom", description: "Tenant reports the split AC runs but blows warm air. Likely gas refill.", priority: "normal", status: "open", createdAt: ago(2), updatedAt: ago(2) },
+    { unitId: unit("Villa 1", kesar.id).id, createdBy: mgr.id, title: "Garden sprinkler timer reset", description: "", priority: "low", status: "open", createdAt: ago(6), updatedAt: ago(6) },
+    { unitId: unit("102", lotus.id).id, createdBy: mgr.id, title: "Main door lock jammed", description: "Key turns halfway. Tenant is using the back door.", priority: "urgent", status: "in_progress", assignee: "Suresh Locksmith", createdAt: ago(1), updatedAt: ago(0) },
+    { unitId: unit("1B", palm.id).id, createdBy: mgr.id, title: "Repaint living room wall", description: "Seepage marks after the monsoon.", priority: "low", status: "resolved", assignee: "Shree Painters", createdAt: ago(40), updatedAt: ago(30) },
+    { unitId: unit("202", lotus.id).id, createdBy: tenUser.id, title: "Balcony light not working", description: "", priority: "low", status: "resolved", assignee: "Building electrician", createdAt: ago(25), updatedAt: ago(22) },
+    { unitId: unit("Villa 3", kesar.id).id, createdBy: mgr.id, title: "Water purifier service due", description: "Annual RO service.", priority: "low", status: "resolved", assignee: "Aquaguard", createdAt: ago(15), updatedAt: ago(12) },
   ]);
 
   return { properties: props.length, units: us.length, tenants: ts.length, leases: ls.length, charges: cs.length, payments: pays.length };

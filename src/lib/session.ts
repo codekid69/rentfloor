@@ -6,7 +6,11 @@ export const SESSION_COOKIE = "pd_session";
 export type Role = "manager" | "tenant";
 export type Session = { userId: string; role: Role; name: string; demo?: boolean };
 
-const key = () => new TextEncoder().encode(process.env.SESSION_SECRET);
+const key = () => {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) throw new Error("SESSION_SECRET must be set to at least 32 characters.");
+  return new TextEncoder().encode(secret);
+};
 
 export async function signSession(s: Session) {
   return new SignJWT({ role: s.role, name: s.name, demo: !!s.demo })

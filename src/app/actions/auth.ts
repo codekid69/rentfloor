@@ -89,6 +89,5 @@ export async function resetDemoData() {
   if (!s?.demo) redirect("/login");
   await resetDemo(db);
   revalidatePath("/", "layout");
-  // Demo user ids change on reset, so sign in again as the same role.
-  return demoLogin(s.role);
+  redirect(s.role === "manager" ? "/dashboard" : "/portal");
 }

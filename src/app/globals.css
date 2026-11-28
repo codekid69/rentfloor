@@ -1,3 +1,5 @@
+/* Hallmark audit (app scope, modern-minimal): own tokens, Schibsted Grotesk, one signature (the stacking plan). */
+/* critique: quiet working screens; colour carries rent state only; motion answers actions, one reveal on the plan. */
 @import "tailwindcss";
 
 :root {
@@ -18,6 +20,14 @@
   --amber: #a5680f;
   --amber-soft: #fbefd9;
   --vacant: #e7e9e4;
+  --ink-hover: #2b3646;
+  --ink-press: #141a23;
+  --brass-hover: #946b1c;
+  --brass-ink: #6d4f12;
+  --brick-hover: #9a3523;
+  --scrim: rgb(28 36 48 / 0.4);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.8, 0.2, 0.8, 0.2);
 }
 
 @theme inline {
@@ -38,18 +48,37 @@
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
   --color-vacant: var(--vacant);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-press: var(--ink-press);
+  --color-brass-hover: var(--brass-hover);
+  --color-brass-ink: var(--brass-ink);
+  --color-brick-hover: var(--brick-hover);
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  touch-action: manipulation; /* no double-tap zoom wait on taps */
+}
 body {
+  overflow-x: clip;
   background: var(--canvas);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
 .num { font-variant-numeric: lining-nums; }
 
-:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; transition: none; }
+button:not(:disabled), [role="button"], summary, label:has(> input[type="radio"]) { cursor: pointer; }
+
+/* Press feedback lands on pointer-down, instantly (Apple: respond on press, not release). */
+.press { transition: transform 120ms var(--ease-out), background-color 120ms ease, color 120ms ease, border-color 120ms ease; }
+.press:active:not(:disabled) { transform: scale(0.97); transition-duration: 60ms; }
+
+/* Headings tighten as they grow; body stays at zero tracking. */
+h1 { letter-spacing: -0.022em; line-height: 1.1; text-wrap: balance; }
+h2 { letter-spacing: -0.012em; text-wrap: balance; }
 
 /* iOS zooms into inputs under 16px */
 @media (max-width: 640px) {
@@ -57,11 +86,45 @@ body {
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-.dialog-overlay { animation: fade 140ms ease-out; }
-.dialog-panel { animation: rise 180ms cubic-bezier(.2,.8,.2,1); }
-.plan-cell { animation: rise 360ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* Dialogs leave the way they came: a sheet slides up from the bottom edge on phones and back down;
+   on larger screens the panel grows from 97% and shrinks back. Exit mirrors entry with the inverse curve. */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(var(--drag, 0px)); } }
+@keyframes sheet-out { from { transform: translateY(var(--drag, 0px)); } to { transform: translateY(100%); } }
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, 8px) scale(0.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes panel-out { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, 8px) scale(0.97); } }
 
+.dialog-overlay { background: var(--scrim); }
+.dialog-overlay[data-state="open"] { animation: fade-in 200ms var(--ease-out); }
+.dialog-overlay[data-state="closed"] { animation: fade-out 160ms var(--ease-in); }
+
+.dialog-panel[data-state="open"] { animation: sheet-in 280ms var(--ease-out); }
+.dialog-panel[data-state="closed"] { animation: sheet-out 200ms var(--ease-in) forwards; }
+@media (min-width: 640px) {
+  .dialog-panel { transform: translate(-50%, 0); }
+  .dialog-panel[data-state="open"] { animation: panel-in 200ms var(--ease-out); }
+  .dialog-panel[data-state="closed"] { animation: panel-out 140ms var(--ease-in) forwards; }
+}
+.plan-cell { animation: rise 360ms var(--ease-out) both; }
+
+/* Floating chrome: translucent where content scrolls under it, solid when people ask for less transparency. */
+.chrome { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+.chrome-canvas { background: color-mix(in srgb, var(--canvas) 85%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+@media (prefers-reduced-transparency: reduce) {
+  .chrome { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .chrome-canvas { background: var(--canvas); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #9aa196; --line-strong: #6f766b; --ink-2: #2f3743; --ink-3: #4a5462; }
+}
+
+/* Reduced motion keeps feedback but swaps slides and scale for short cross-fades. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .plan-cell { animation: fade-in 150ms ease both; }
+  .press:active:not(:disabled) { transform: none; }
+  .dialog-panel[data-state="open"] { animation: fade-in 150ms ease; }
+  .dialog-panel[data-state="closed"] { animation: fade-out 120ms ease forwards; }
+  @media (min-width: 640px) { .dialog-panel[data-state] { transform: translate(-50%, 0); } }
+  * { scroll-behavior: auto !important; }
 }

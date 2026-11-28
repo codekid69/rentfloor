@@ -9,7 +9,7 @@ export function LinkTabs({ items, active, label }: { items: { href: string; labe
         {items.map((t) => (
           <li key={t.value}>
             <Link href={t.href} aria-current={t.value === active ? "page" : undefined}
-              className={cn("flex h-8 items-center gap-1.5 rounded-md px-3 text-sm whitespace-nowrap transition-colors",
+              className={cn("press flex h-8 items-center gap-1.5 rounded-md px-3 text-sm whitespace-nowrap pointer-coarse:h-10",
                 t.value === active ? "bg-surface font-medium text-ink shadow-sm" : "text-ink-2 hover:text-ink")}>
               {t.label}
               {t.count !== undefined && <span className="text-xs text-ink-3 num">{t.count}</span>}

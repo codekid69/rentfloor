@@ -39,7 +39,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between chrome-canvas border-b border-line px-4 lg:hidden">
         <Link href="/dashboard"><Logo /></Link>
         <form action={logout}>
           <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-ink-2 hover:bg-sunken">

@@ -17,7 +17,7 @@ export default function Login() {
           ["tenant", KeyRound, "Tenant", "Pay rent and report a repair"],
         ] as const).map(([role, Icon, title, body]) => (
           <form key={role} action={demoLogin.bind(null, role)}>
-            <button className="group flex w-full items-center gap-3.5 rounded-xl border border-line-strong bg-surface p-3.5 text-left transition-colors hover:border-ink">
+            <button className="press group flex w-full items-center gap-3.5 rounded-xl border border-line-strong bg-surface p-3.5 text-left hover:border-ink">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brass-soft text-brass"><Icon className="size-5" aria-hidden /></span>
               <span className="min-w-0">
                 <span className="block font-medium">Continue as {title.toLowerCase()}</span>
