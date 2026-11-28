@@ -1,8 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { FormState } from "@/app/actions/guards";
 import { Button } from "./button";
@@ -10,8 +9,7 @@ import { useSheetDrag } from "./use-sheet-drag";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
-function Submit({ label, variant }: { label: string; variant?: "primary" | "danger" | "brass" }) {
-  const { pending } = useFormStatus();
+function Submit({ label, variant, pending }: { label: string; variant?: "primary" | "danger" | "brass"; pending: boolean }) {
   return (
     <Button type="submit" variant={variant} disabled={pending} aria-busy={pending}>
       {pending ? "Saving…" : label}
@@ -30,22 +28,27 @@ export function ActionDialog({
   submitLabel: string; submitVariant?: "primary" | "danger" | "brass"; children: React.ReactNode; wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction] = useActionState(action, {});
-  const last = useRef(state);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useSheetDrag(panel, () => setOpen(false));
 
-  useEffect(() => {
-    if (state === last.current) return;
-    last.current = state;
-    if (state.ok) {
-      setOpen(false);
-      toast.success(state.message ?? "Saved.");
-    }
-  }, [state]);
+  // The toast is raised here, not from an effect: a successful action often re-renders the list
+  // this dialog sits in (a unit becomes let, a charge leaves "Unpaid"), unmounting it before an
+  // effect could run.
+  const submit = (data: FormData) =>
+    startTransition(async () => {
+      const res = await action({}, data);
+      if (res.ok) {
+        setOpen(false);
+        toast.success(res.message ?? "Saved.");
+      } else {
+        setError(res.error ?? "That did not save. Try again.");
+      }
+    });
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={(o) => { if (o) setError(undefined); setOpen(o); }}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay fixed inset-0 z-40" />
@@ -75,14 +78,22 @@ export function ActionDialog({
               <X className="size-5" />
             </Dialog.Close>
           </div>
-          <form action={formAction} className="grid gap-4">
+          {/* onSubmit instead of action={...}: React resets a form after an action, which would wipe
+              what someone typed when the server rejects it. */}
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(new FormData(e.currentTarget));
+            }}
+          >
             {children}
-            {state.error && !state.ok && (
-              <p role="alert" className="rounded-lg bg-brick-soft px-3 py-2 text-sm text-brick">{state.error}</p>
+            {error && (
+              <p role="alert" className="rounded-lg bg-brick-soft px-3 py-2 text-sm text-brick">{error}</p>
             )}
             <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Dialog.Close asChild><Button variant="secondary">Cancel</Button></Dialog.Close>
-              <Submit label={submitLabel} variant={submitVariant} />
+              <Submit label={submitLabel} variant={submitVariant} pending={pending} />
             </div>
           </form>
         </Dialog.Content>

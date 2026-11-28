@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { signup } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -9,7 +9,14 @@ export function SignupForm() {
   const [state, action, pending] = useActionState(signup, {});
   const [role, setRole] = useState<"manager" | "tenant">("manager");
   return (
-    <form action={action} className="grid gap-4">
+    <form
+      className="grid gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <fieldset>
         <legend className="mb-1.5 text-[13px] font-medium text-ink-2">I am a</legend>
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-sunken p-1">
