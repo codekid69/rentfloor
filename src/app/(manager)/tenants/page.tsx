@@ -35,8 +35,8 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
         {list.length ? (
           <ul className="divide-y divide-line">
             {list.map((t) => (
-              <li key={t.id} className="grid gap-3 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_auto] md:items-center">
-                <div className="flex min-w-0 items-center gap-3">
+              <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px_auto] md:items-center">
+                <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken text-xs font-semibold text-ink-2">{initials(t.name)}</span>
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 font-medium">
@@ -46,7 +46,7 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
                     <p className="truncate text-[13px] text-ink-3">{t.email}{t.phone ? `, ${t.phone}` : ""}</p>
                   </div>
                 </div>
-                <div className="min-w-0 text-sm md:pl-0 pl-12">
+                <div className="col-span-2 min-w-0 pl-12 text-sm md:col-span-1 md:pl-0">
                   {t.lease_id ? (
                     <>
                       <Link href={`/properties/${t.property_id}`} className="font-medium hover:underline">{t.property_name} {t.unit_label}</Link>
@@ -59,7 +59,7 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
                     ? <Link href={`/rent?tenant=${t.id}&status=unpaid`} className="font-semibold text-brick num hover:underline">{inr(t.balance)} owed</Link>
                     : t.lease_id ? <span className="text-moss">Paid up</span> : null}
                 </div>
-                <div className="flex items-center gap-1 pl-12 md:justify-end md:pl-0">
+                <div className="flex items-center justify-end gap-1">
                   {!t.lease_id && opts.units.some((u) => !u.occupied) && (
                     <LeaseDialog units={opts.units} tenants={opts.freeTenants} tenantId={t.id} trigger={<Button size="sm" variant="secondary">Start lease</Button>} />
                   )}

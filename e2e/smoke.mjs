@@ -41,7 +41,7 @@ const dialog = (p) => p.getByRole('dialog');
     await d.getByLabel(/Asking rent/).fill('35000');
     await d.getByRole('button', { name: 'Add unit' }).click();
     await toast(p, 'Unit added.');
-    await p.getByRole('listitem', { name: /Unit 404/ }).waitFor();
+    await p.getByRole('link', { name: /Unit 404/ }).waitFor();
   });
   await step('duplicate unit shows error and keeps values', async () => {
     await p.getByRole('button', { name: 'Add unit' }).first().click();

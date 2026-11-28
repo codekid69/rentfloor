@@ -1,4 +1,4 @@
-import { LogOut, Mail } from "lucide-react";
+import { CircleCheck, LogOut, Mail } from "lucide-react";
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { DemoBanner } from "@/components/app/demo-banner";
@@ -57,7 +57,7 @@ export default async function Portal() {
               ) : (
                 <div>
                   <p className="text-sm text-ink-2">Rent</p>
-                  <p className="mt-1 text-2xl font-semibold tracking-tight text-moss">You are paid up</p>
+                  <p className="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-moss-ink"><CircleCheck className="paid-check size-6 shrink-0" aria-hidden />You are paid up</p>
                   <p className="mt-1 text-sm text-ink-2 num">Next rent of {inr(lease.monthly_rent)} is due on day {lease.due_day} of next month.</p>
                 </div>
               )}

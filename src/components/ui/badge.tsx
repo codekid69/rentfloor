@@ -2,10 +2,10 @@ import { cn } from "@/lib/utils";
 
 type Tone = "moss" | "brick" | "amber" | "neutral" | "brass" | "ink";
 const tones: Record<Tone, string> = {
-  moss: "bg-moss-soft text-moss",
+  moss: "bg-moss-soft text-moss-ink",
   brick: "bg-brick-soft text-brick",
-  amber: "bg-amber-soft text-amber",
-  brass: "bg-brass-soft text-brass",
+  amber: "bg-amber-soft text-amber-ink",
+  brass: "bg-brass-soft text-brass-ink",
   neutral: "bg-sunken text-ink-2",
   ink: "bg-ink text-white",
 };

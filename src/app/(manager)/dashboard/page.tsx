@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { PaymentDialog } from "@/components/app/forms";
 import { PlanLegend, StackingPlan } from "@/components/app/stacking-plan";
@@ -71,7 +71,7 @@ export default async function Dashboard() {
               <p className="text-[13px] text-ink-2">{k.label}</p>
               <p className={cn("mt-1.5 text-2xl font-semibold tracking-tight num sm:text-[28px]", k.alert && "text-brick")}>{k.value}</p>
               {"bar" in k && k.bar !== undefined ? (
-                <div className="mt-3 h-1 rounded-full bg-sunken" aria-hidden><div className={cn("h-1 rounded-full", k.tone)} style={{ width: `${k.bar}%` }} /></div>
+                <div className="mt-3 h-1 rounded-full bg-sunken" aria-hidden><div className={cn("bar-x h-1 rounded-full", k.tone)} style={{ width: `${k.bar}%` }} /></div>
               ) : null}
               <p className="mt-2 text-xs text-ink-3 num">{k.foot}</p>
             </>
@@ -90,7 +90,7 @@ export default async function Dashboard() {
                   <li key={o.charge_id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{o.tenant_name}</p>
-                      <p className="truncate text-[13px] text-ink-3">{o.property_name} {o.unit_label}, {fmtPeriod(o.period)}</p>
+                      <p className="truncate text-[13px] text-ink-3">{fmtPeriod(o.period)}, {o.property_name} {o.unit_label}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold num">{inr(o.amount - o.paid)}</p>
@@ -121,10 +121,10 @@ export default async function Dashboard() {
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Panel title="Rent collected, last 6 months">
             <div className="flex h-40 items-end gap-2" role="img" aria-label={series.map((x) => `${fmtPeriod(x.period)}: ${inr(x.collected)} of ${inr(x.expected)}`).join(". ")}>
-              {series.map((x) => (
+              {series.map((x, i) => (
                 <div key={x.period} className="flex h-full flex-1 flex-col justify-end gap-1.5">
                   <div className="relative w-full rounded-t-[4px] bg-sunken" style={{ height: `${(x.expected / max) * 100}%` }}>
-                    <div className={cn("absolute inset-x-0 bottom-0 rounded-t-[4px]", x.collected < x.expected ? "bg-brass" : "bg-moss")} style={{ height: `${x.expected ? (x.collected / x.expected) * 100 : 0}%` }} />
+                    <div className={cn("bar-y absolute inset-x-0 bottom-0 rounded-t-[4px]", x.collected < x.expected ? "bg-brass" : "bg-moss")} style={{ height: `${x.expected ? (x.collected / x.expected) * 100 : 0}%`, animationDelay: `${i * 40}ms` }} />
                   </div>
                   <span className="text-center text-[11px] text-ink-3">{fmtPeriod(x.period).split(" ")[0]}</span>
                 </div>
@@ -161,10 +161,10 @@ export default async function Dashboard() {
                       <Link href={`/properties/${l.property_id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-canvas sm:px-5">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{l.tenant_name}</p>
-                          <p className="truncate text-[13px] text-ink-3">{l.property_name} {l.unit_label}, ends {fmtDate(l.end_date)}</p>
+                          <p className="truncate text-[13px] text-ink-3">Ends {fmtDate(l.end_date)}, {l.property_name} {l.unit_label}</p>
                         </div>
                         <span className={cn("shrink-0 text-sm num", d <= 30 ? "font-medium text-brick" : "text-ink-2")}>{d < 0 ? "Ended" : `${d} days`}</span>
-                        <ArrowUpRight className="size-4 shrink-0 text-ink-3" aria-hidden />
+                        <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden />
                       </Link>
                     </li>
                   );

@@ -5,7 +5,7 @@
 :root {
   --ink: #1c2430;
   --ink-2: #4a5462;
-  --ink-3: #747d89;
+  --ink-3: #646c78;
   --canvas: #f4f5f2;
   --surface: #ffffff;
   --sunken: #eceee9;
@@ -20,12 +20,16 @@
   --amber: #a5680f;
   --amber-soft: #fbefd9;
   --vacant: #e7e9e4;
+  --amber-ink: #8f6214;
+  --moss-ink: #2a6e48;
   --ink-hover: #2b3646;
   --ink-press: #141a23;
   --brass-hover: #946b1c;
   --brass-ink: #6d4f12;
   --brick-hover: #9a3523;
   --scrim: rgb(28 36 48 / 0.4);
+  --shadow-lift: 0 2px 6px rgb(28 36 48 / 0.14);
+  --shadow-float: 0 8px 24px rgb(28 36 48 / 0.12);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in: cubic-bezier(0.8, 0.2, 0.8, 0.2);
 }
@@ -53,6 +57,8 @@
   --color-brass-hover: var(--brass-hover);
   --color-brass-ink: var(--brass-ink);
   --color-brick-hover: var(--brick-hover);
+  --color-amber-ink: var(--amber-ink);
+  --color-moss-ink: var(--moss-ink);
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -108,6 +114,27 @@ h2 { letter-spacing: -0.012em; text-wrap: balance; }
 }
 .plan-cell { animation: rise 360ms var(--ease-out) both; }
 
+/* One quiet settle per route change (template.tsx); filters and search do not replay it. */
+@keyframes settle { from { opacity: 0; transform: translateY(4px); } }
+.page-in { animation: settle 220ms var(--ease-out) backwards; }
+
+/* Data marks grow in once on arrival: transform only, no overshoot. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.bar-x { transform-origin: left; animation: grow-x 700ms var(--ease-out) 150ms backwards; }
+.bar-y { transform-origin: bottom; animation: grow-y 600ms var(--ease-out) backwards; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.pending-spin { animation: fade-in 120ms ease 150ms backwards, spin 700ms linear infinite; }
+
+@keyframes check-in { from { opacity: 0; transform: scale(0.6); } }
+.paid-check { animation: check-in 360ms var(--ease-out) 120ms backwards; }
+
+/* Skeleton appears only if loading takes over 150ms, then breathes gently. */
+@keyframes breathe { to { opacity: 0.6; } }
+.skeleton { animation: fade-in 200ms ease 150ms backwards; }
+.skeleton div { animation: breathe 1.4s ease-in-out 350ms infinite alternate; }
+
 /* Floating chrome: translucent where content scrolls under it, solid when people ask for less transparency. */
 .chrome { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
 .chrome-canvas { background: color-mix(in srgb, var(--canvas) 85%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
@@ -122,6 +149,11 @@ h2 { letter-spacing: -0.012em; text-wrap: balance; }
 /* Reduced motion keeps feedback but swaps slides and scale for short cross-fades. */
 @media (prefers-reduced-motion: reduce) {
   .plan-cell { animation: fade-in 150ms ease both; }
+  .page-in { animation: fade-in 120ms ease backwards; }
+  .bar-x, .bar-y { animation: none; }
+  .pending-spin { animation: fade-in 120ms ease 150ms backwards; }
+  .paid-check { animation: fade-in 150ms ease backwards; }
+  .skeleton div { animation: none; }
   .press:active:not(:disabled) { transform: none; }
   .dialog-panel[data-state="open"] { animation: fade-in 150ms ease; }
   .dialog-panel[data-state="closed"] { animation: fade-out 120ms ease forwards; }

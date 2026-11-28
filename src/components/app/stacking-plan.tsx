@@ -3,8 +3,8 @@ import type { PropertyCard, UnitState } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const cell: Record<UnitState, string> = {
-  paid: "bg-moss-soft text-moss border-moss/25",
-  due: "bg-amber-soft text-amber border-amber/30",
+  paid: "bg-moss-soft text-moss-ink border-moss/25",
+  due: "bg-amber-soft text-amber-ink border-amber/30",
   overdue: "bg-brick text-white border-brick",
   vacant: "text-ink-3 border-dashed border-line-strong bg-[repeating-linear-gradient(135deg,var(--vacant)_0_6px,transparent_6px_12px)]",
 };
@@ -45,7 +45,12 @@ export function StackingPlan({ property, compact, linkUnits = true }: { property
               const label = `Unit ${u.label}, ${u.tenant_name ?? "no tenant"}, ${stateLabel[u.state]}`;
               const style = { animationDelay: `${Math.min(i++ * 18, 400)}ms` };
               return linkUnits ? (
-                <Link key={u.id} role="listitem" href={`/properties/${property.id}#unit-${u.id}`} className={cn(cls, "hover:brightness-[0.97]")} aria-label={label} style={style}>{body}</Link>
+                <div key={u.id} role="listitem" className="min-w-0">
+                  <Link href={`/properties/${property.id}#unit-${u.id}`} aria-label={label} style={style}
+                    className={cn(cls, "h-full transition-[translate,box-shadow,filter] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-lift)] hover:brightness-[0.97] focus-visible:-translate-y-px active:translate-y-0 active:duration-75 motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0")}>
+                    {body}
+                  </Link>
+                </div>
               ) : (
                 <div key={u.id} role="listitem" className={cls} aria-label={label} style={style}>{body}</div>
               );

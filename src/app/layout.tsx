@@ -17,7 +17,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={schibsted.variable}>
       <body className="min-h-dvh font-sans antialiased">
         {children}
-        <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "var(--font-schibsted)" } }} />
+        <Toaster
+          position="bottom-right"
+          mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
+          style={{ "--normal-bg": "var(--surface)", "--normal-border": "var(--line)", "--normal-text": "var(--ink)", "--border-radius": "12px" } as React.CSSProperties}
+          toastOptions={{
+            style: { fontFamily: "var(--font-schibsted)" },
+            classNames: {
+              toast: "!shadow-[var(--shadow-float)]",
+              title: "!text-sm !font-medium",
+              success: "[&_[data-icon]]:text-moss",
+              error: "[&_[data-icon]]:text-brick",
+            },
+          }}
+        />
       </body>
     </html>
   );

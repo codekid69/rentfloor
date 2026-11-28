@@ -1,6 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,9 +12,17 @@ import { useSheetDrag } from "./use-sheet-drag";
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
 function Submit({ label, variant, pending }: { label: string; variant?: "primary" | "danger" | "brass"; pending: boolean }) {
+  // The label stays in place (invisible) so the button never changes width; the spinner fades in
+  // only after 150ms, so a fast save never flashes it.
   return (
-    <Button type="submit" variant={variant} disabled={pending} aria-busy={pending}>
-      {pending ? "Saving…" : label}
+    <Button type="submit" variant={variant} disabled={pending} aria-busy={pending} className={cn("relative", pending && "disabled:opacity-100")}>
+      <span className={pending ? "invisible" : undefined}>{label}</span>
+      {pending && (
+        <span className="absolute inset-0 grid place-items-center">
+          <LoaderCircle className="pending-spin" aria-hidden />
+          <span className="sr-only">Saving</span>
+        </span>
+      )}
     </Button>
   );
 }
@@ -69,9 +78,13 @@ export function ActionDialog({
             panel.current?.style.removeProperty("--drag");
             // Start in the first field, not on the close button.
             const first = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea");
-            if (first) { e.preventDefault(); first.focus(); }
+            // On touch screens, focusing a field would raise the keyboard over the sheet mid-slide,
+            // so focus the panel instead; with a mouse, start in the first field.
+            e.preventDefault();
+            if (first && matchMedia("(pointer: fine)").matches) first.focus();
+            else panel.current?.focus();
           }}
-          className={`dialog-panel fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-[12vh] sm:w-full sm:rounded-2xl sm:p-6 ${wide ? "sm:max-w-xl" : "sm:max-w-md"}`}
+          className={`dialog-panel fixed outline-none inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-[12vh] sm:w-full sm:rounded-2xl sm:p-6 ${wide ? "sm:max-w-xl" : "sm:max-w-md"}`}
         >
           <div {...drag} className="-mx-5 -mt-5 mb-1 flex h-7 cursor-grab touch-none items-center justify-center sm:hidden" aria-hidden>
             <span className="h-1 w-10 rounded-full bg-line-strong" />

@@ -24,7 +24,7 @@ export function SideNav({ badges }: { badges: Partial<Record<string, number>> })
               active ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:bg-sunken hover:text-ink")}>
             <Icon className={cn("size-4", active && "text-brass")} aria-hidden />
             <span className="flex-1">{label}</span>
-            {!!badges[href] && <span className="rounded-full bg-brick px-1.5 text-[11px] leading-5 font-semibold text-white num">{badges[href]}</span>}
+            {!!badges[href] && <span className="rounded-full bg-brick px-1.5 text-[11px] leading-5 font-semibold text-white num">{badges[href]}<span className="sr-only"> need attention</span></span>}
           </Link>
         );
       })}
@@ -42,10 +42,10 @@ export function TabBar({ badges }: { badges: Partial<Record<string, number>> }) 
           return (
             <li key={href}>
               <Link href={href} aria-current={active ? "page" : undefined}
-                className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]", active ? "font-medium text-ink" : "text-ink-3")}>
+                className={cn("press relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]", active ? "font-medium text-ink" : "text-ink-3")}>
                 <Icon className={cn("size-5", active && "text-brass")} aria-hidden />
                 {label}
-                {!!badges[href] && <span className="absolute top-2 left-[calc(50%+6px)] size-2 rounded-full bg-brick" aria-label={`${badges[href]} need attention`} />}
+                {!!badges[href] && <><span aria-hidden className="absolute top-2 left-[calc(50%+6px)] size-2 rounded-full bg-brick" /><span className="sr-only">, {badges[href]} need attention</span></>}
               </Link>
             </li>
           );
