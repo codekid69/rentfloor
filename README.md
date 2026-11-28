@@ -2,7 +2,8 @@
 
 Rentfloor is a property management app for landlords and property managers, with a portal for their tenants. It keeps rent, leases, tenants and repairs in one place.
 
-**Live app:** _added after deploy_
+**Live app:** https://rentfloor.vercel.app  
+**Source:** https://github.com/codekid69/rentfloor
 
 ## Try it
 
@@ -51,7 +52,9 @@ Other visitors share the demo data. Use **Reset demo data** in the yellow bar to
 - **Money is safe under concurrency:**
   - Recording a payment locks the charge row (`SELECT ... FOR UPDATE`) and checks the remaining balance inside the transaction, so two people recording at once can't overpay a month.
   - Creating a lease locks the unit, so two submits can't double-let it.
+- **The first month is never due before the lease starts.** A lease signed on the 28th with rent due on the 5th starts as "due", not "overdue".
 - **Charge status is derived, not stored.** Paid, part paid, due and overdue are computed from payments and the due date in IST, so status never drifts out of sync.
+- **Forms keep what you typed.** Dialogs submit through a transition rather than `action={...}`, so a server-side error (a duplicate unit number, say) doesn't wipe the form. The success toast fires from the submit handler, so it still shows when the action changes the list the dialog sits in.
 - **Supabase's Data API can't read the tables.** RLS is on for every table, and the app connects as the database owner.
 
 ```
@@ -77,6 +80,33 @@ pnpm db:seed                   # demo accounts and sample data
 pnpm dev
 ```
 
+## Tests
+
+`pnpm e2e [url]` runs a Playwright smoke suite (`e2e/smoke.mjs`) of 14 flows against a running app:
+- demo logins and reset
+- adding units, including the duplicate-number error, which keeps your input
+- tenants and leases (checking a new lease's first month isn't overdue)
+- part and full payments, with overpayment blocked
+- ending leases and deleting units, tenants and properties
+- a repair raised by the tenant and resolved by the manager
+- the tenant paying rent
+- sign-up rules: a tenant can only join once added by a manager; email login and wrong-password handling
+- one manager can't open another's property
+
+All 14 pass against https://rentfloor.vercel.app.
+
+## Design notes
+
+- The signature is the **stacking plan**: a building drawn floor by floor, each unit coloured by rent state. Colour is used only for rent and repair state. The rest of the UI stays quiet: one typeface (Schibsted Grotesk), slate ink, cool stone canvas, and brass for the key-tag accent.
+- Motion responds to actions:
+  - Buttons react the moment they're pressed.
+  - Dialogs leave the way they came in.
+  - On phones every dialog is a bottom sheet you can flick down to close. It follows the finger, resists being pulled up, and uses velocity to decide whether to close.
+- Accessibility:
+  - 44px touch targets on touch screens, and visible keyboard focus.
+  - Reduced-motion, reduced-transparency and high-contrast modes are all honoured.
+  - Layouts are tested at 375px.
+
 ## With more time
 
 - Real payments through Razorpay or Stripe, with webhook-confirmed receipts
@@ -84,4 +114,5 @@ pnpm dev
 - Lease documents and photos on repair requests (object storage)
 - Expenses per property, and a profit and loss report
 - Teams, so several managers can work in one account
-- End-to-end tests (Playwright) for the payment and lease flows
+- Email verification for sign-up, and password reset
+- Pro-rated rent for a part first or last month

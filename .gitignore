@@ -44,3 +44,4 @@ next-env.d.ts
 # project-local Vercel login (personal account)
 .vercel-auth/
 .vercel
+e2e/fail-*.png
