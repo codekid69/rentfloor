@@ -63,7 +63,7 @@ export default async function Portal() {
               )}
             </section>
 
-            <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <Panel title="Repairs" flush action={<RaiseRequestDialog />}>
                 {requests.length ? (
                   <ul className="divide-y divide-line">

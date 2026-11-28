@@ -36,7 +36,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
         </div>
       </header>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <Panel title="Stacking plan" action={<PlanLegend />}>
           {p.units.length ? <StackingPlan property={p} /> : <Empty title="No units yet" body="Add the flats, shops or villas in this property." action={<UnitDialog propertyId={p.id} />} />}
         </Panel>

@@ -18,7 +18,7 @@ export function Panel({ title, action, children, className, flush }: {
   return (
     <section className={cn("rounded-xl border border-line bg-surface", className)}>
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
           <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
           {action}
         </div>

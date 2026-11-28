@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PaymentDialog } from "@/components/app/forms";
 import { PlanLegend, StackingPlan } from "@/components/app/stacking-plan";
 import { PriorityMark, RequestBadge } from "@/components/ui/badge";
-import { buttonClass } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Empty, Panel } from "@/components/ui/page";
 import { requireManager } from "@/lib/auth";
 import { getDashboard, listProperties } from "@/lib/data";
@@ -81,8 +81,8 @@ export default async function Dashboard() {
         })}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="grid content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Panel title="Overdue rent" flush action={<Link href="/rent?status=overdue" className="text-sm text-ink-2 hover:text-ink">See all</Link>}>
             {overdue.length ? (
               <ul className="divide-y divide-line">
@@ -96,7 +96,7 @@ export default async function Dashboard() {
                       <p className="font-semibold num">{inr(o.amount - o.paid)}</p>
                       <p className="text-xs text-brick num">{daysBetween(o.due_date, today)} days late</p>
                     </div>
-                    <PaymentDialog charge={{ id: o.charge_id, period: o.period, amount: o.amount, paid: o.paid, tenant_name: o.tenant_name, unit_label: o.unit_label, property_name: o.property_name }} />
+                    <PaymentDialog trigger={<Button size="sm" variant="secondary">Record<span className="max-sm:hidden"> payment</span></Button>} charge={{ id: o.charge_id, period: o.period, amount: o.amount, paid: o.paid, tenant_name: o.tenant_name, unit_label: o.unit_label, property_name: o.property_name }} />
                   </li>
                 ))}
               </ul>
@@ -104,7 +104,7 @@ export default async function Dashboard() {
           </Panel>
 
           <Panel title="Buildings" action={<PlanLegend />}>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {props.map((p) => (
                 <div key={p.id}>
                   <Link href={`/properties/${p.id}`} className="group mb-2.5 flex items-baseline justify-between gap-2">
@@ -118,7 +118,7 @@ export default async function Dashboard() {
           </Panel>
         </div>
 
-        <div className="grid content-start gap-6">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           <Panel title="Rent collected, last 6 months">
             <div className="flex h-40 items-end gap-2" role="img" aria-label={series.map((x) => `${fmtPeriod(x.period)}: ${inr(x.collected)} of ${inr(x.expected)}`).join(". ")}>
               {series.map((x) => (

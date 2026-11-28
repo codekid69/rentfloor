@@ -19,7 +19,7 @@ export default async function Properties() {
       {props.length ? (
         <>
           <div className="mb-4"><PlanLegend /></div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {props.map((p) => {
               const let_ = p.units.filter((u) => u.state !== "vacant").length;
               const overdue = p.units.filter((u) => u.state === "overdue").length;
