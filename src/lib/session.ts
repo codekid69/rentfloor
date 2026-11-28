@@ -1,0 +1,29 @@
+import { SignJWT, jwtVerify } from "jose";
+
+export const DEMO = { manager: "manager@demo.propdesk.in", tenant: "tenant@demo.propdesk.in" } as const;
+
+export const SESSION_COOKIE = "pd_session";
+export type Role = "manager" | "tenant";
+export type Session = { userId: string; role: Role; name: string; demo?: boolean };
+
+const key = () => new TextEncoder().encode(process.env.SESSION_SECRET);
+
+export async function signSession(s: Session) {
+  return new SignJWT({ role: s.role, name: s.name, demo: !!s.demo })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(s.userId)
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(key());
+}
+
+export async function verifySession(token: string | undefined): Promise<Session | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
+    if (!payload.sub || (payload.role !== "manager" && payload.role !== "tenant")) return null;
+    return { userId: payload.sub, role: payload.role, name: String(payload.name ?? ""), demo: payload.demo === true };
+  } catch {
+    return null;
+  }
+}
