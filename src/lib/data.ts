@@ -27,7 +27,7 @@ const ensureFor = cache(async (kind: "owner" | "tenant", id: string) => {
   await db.execute(sql`
     insert into charges (lease_id, period, amount, due_date)
     select l.id, to_char(m, 'YYYY-MM'), l.monthly_rent,
-           (m + (least(l.due_day, 28) - 1) * interval '1 day')::date
+           greatest((m + (least(l.due_day, 28) - 1) * interval '1 day')::date, l.start_date)
     from leases l
     join units u on u.id = l.unit_id
     join properties p on p.id = u.property_id

@@ -113,7 +113,7 @@ async function build(db: Tx) {
   // Same generator the app uses, so seed and app agree on charges.
   await db.execute(sql`
     insert into charges (lease_id, period, amount, due_date)
-    select l.id, to_char(m, 'YYYY-MM'), l.monthly_rent, (m + (least(l.due_day, 28) - 1) * interval '1 day')::date
+    select l.id, to_char(m, 'YYYY-MM'), l.monthly_rent, greatest((m + (least(l.due_day, 28) - 1) * interval '1 day')::date, l.start_date)
     from leases l cross join lateral generate_series(date_trunc('month', l.start_date::timestamp),
       least(date_trunc('month', ${today}::date::timestamp), date_trunc('month', l.end_date::timestamp)), interval '1 month') m
     where l.id in (${sql.join(ls.map((l) => sql`${l.id}`), sql`, `)})
