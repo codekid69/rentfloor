@@ -82,7 +82,7 @@ pnpm dev
 
 ## Tests
 
-`pnpm e2e [url]` runs a Playwright smoke suite (`e2e/smoke.mjs`) of 14 flows against a running app:
+`pnpm e2e [url]` runs a Playwright smoke suite (`e2e/smoke.mjs`) of 15 flows against a running app:
 - demo logins and reset
 - adding units, including the duplicate-number error, which keeps your input
 - tenants and leases (checking a new lease's first month isn't overdue)
@@ -93,7 +93,9 @@ pnpm dev
 - sign-up rules: a tenant can only join once added by a manager; email login and wrong-password handling
 - one manager can't open another's property
 
-All 14 pass against https://rentfloor.vercel.app.
+- saving while offline, which shows an error and keeps your input
+
+All 15 pass against https://rentfloor.vercel.app in Chromium and WebKit (`BROWSER=webkit pnpm e2e <url>`).
 
 ## Design notes
 
