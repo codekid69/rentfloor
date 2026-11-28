@@ -6,7 +6,7 @@ import "./globals.css";
 const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "PropDesk", template: "%s | PropDesk" },
+  title: { default: "Rentfloor", template: "%s | Rentfloor" },
   description: "Rent, leases, tenants and repairs for your rental properties, in one place.",
 };
 

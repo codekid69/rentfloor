@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
           <h2 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">Every flat, every rupee, every leaking tap, on one screen.</h2>
           <p className="mt-4 text-[15px] leading-relaxed text-white/70">
-            PropDesk keeps rent, leases, tenants and repairs together for landlords and property managers. Tenants get their own portal to pay and report issues.
+            Rentfloor keeps rent, leases, tenants and repairs together for landlords and property managers. Tenants get their own portal to pay and report issues.
           </p>
         </div>
         <p className="text-xs text-white/50">Built by Yash Bisht as a full-stack assignment.</p>

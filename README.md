@@ -1,6 +1,6 @@
-# PropDesk
+# Rentfloor
 
-PropDesk is a property management app for landlords and property managers, with a portal for their tenants. It keeps rent, leases, tenants and repairs in one place.
+Rentfloor is a property management app for landlords and property managers, with a portal for their tenants. It keeps rent, leases, tenants and repairs in one place.
 
 **Live app:** _added after deploy_
 

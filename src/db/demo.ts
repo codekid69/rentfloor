@@ -8,8 +8,8 @@ import { inArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as s from "./schema";
 
-const DEMO_MANAGER = "manager@demo.propdesk.in";
-const DEMO_TENANT = "tenant@demo.propdesk.in";
+const DEMO_MANAGER = "manager@demo.rentfloor.app";
+const DEMO_TENANT = "tenant@demo.rentfloor.app";
 
 const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const addMonths = (iso: string, n: number) => {

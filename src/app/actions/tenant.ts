@@ -21,7 +21,7 @@ export async function payCharge(_: FormState, form: FormData): Promise<FormState
     const [{ paid }] = await tx.execute(sql`select coalesce(sum(amount),0)::int as paid from payments where charge_id = ${chargeId}`) as unknown as { paid: number }[];
     const remaining = c.amount - paid;
     if (remaining <= 0) return { error: "This month is already paid." };
-    const ref = `PD${Date.now().toString(36).toUpperCase()}`;
+    const ref = `RF${Date.now().toString(36).toUpperCase()}`;
     await tx.insert(payments).values({ chargeId, amount: remaining, method: "online", reference: ref, paidOn: todayIST(), recordedBy: s.userId });
     revalidatePath("/portal");
     revalidatePath("/rent");

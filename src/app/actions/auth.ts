@@ -51,7 +51,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { name, email, password, role } = parsed.data;
-  if (email.endsWith("@demo.propdesk.in")) return { error: "That email is reserved for the demo accounts." };
+  if (email.endsWith("@demo.rentfloor.app")) return { error: "That email is reserved for the demo accounts." };
 
   const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   if (exists) return { error: "An account with this email already exists. Sign in instead." };

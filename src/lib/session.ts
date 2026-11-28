@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 
-export const DEMO = { manager: "manager@demo.propdesk.in", tenant: "tenant@demo.propdesk.in" } as const;
+export const DEMO = { manager: "manager@demo.rentfloor.app", tenant: "tenant@demo.rentfloor.app" } as const;
 
-export const SESSION_COOKIE = "pd_session";
+export const SESSION_COOKIE = "rf_session";
 export type Role = "manager" | "tenant";
 export type Session = { userId: string; role: Role; name: string; demo?: boolean };
 

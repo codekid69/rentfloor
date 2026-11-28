@@ -7,7 +7,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <circle cx="14" cy="9" r="1.8" fill="var(--canvas)" />
         <path d="M8 14h7M8 17h4" stroke="var(--canvas)" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
-      <span>PropDesk</span>
+      <span>Rentfloor</span>
     </span>
   );
 }
