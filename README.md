@@ -5,6 +5,16 @@ Rentfloor is a property management app for landlords and property managers, with
 **Live app:** https://rentfloor.vercel.app  
 **Source:** https://github.com/codekid69/rentfloor
 
+![Manager overview: rent collected, overdue tenants, occupancy, repairs and a 6-month collection chart](docs/dashboard.png)
+
+<table>
+  <tr>
+    <td width="62%"><img src="docs/properties.png" alt="Stacking plan: every building drawn floor by floor, units coloured by rent state" /></td>
+    <td width="19%"><img src="docs/mobile-dashboard.png" alt="Manager overview on a phone" /></td>
+    <td width="19%"><img src="docs/mobile-portal.png" alt="Tenant portal on a phone with the Pay button" /></td>
+  </tr>
+</table>
+
 ## Try it
 
 Open the live app and pick a demo account on the sign-in page. You don't need a password.
@@ -33,12 +43,13 @@ Other visitors share the demo data. Use **Reset demo data** in the yellow bar to
 
 ## Stack
 
-- **Next.js 15** (App Router, React Server Components, Server Actions), TypeScript
+- **Next.js 15** and **React 19** (App Router, Server Components, Server Actions), TypeScript
 - **PostgreSQL** on Supabase, with **Drizzle ORM** and SQL migrations
 - **Tailwind CSS v4**, Radix Dialog, lucide icons, sonner toasts
 - Session auth: bcrypt password hashes and an HS256-signed JWT in an httpOnly cookie (`jose`)
 - **Zod** validation on every server action
-- Deployed on **Vercel**
+- **Playwright** end-to-end tests (Chromium and WebKit)
+- Deployed on **Vercel** in Mumbai (`bom1`), next to the database in `ap-south-1`
 
 ## How it works
 
@@ -100,12 +111,18 @@ All 15 pass against https://rentfloor.vercel.app in Chromium and WebKit (`BROWSE
 ## Design notes
 
 - The signature is the **stacking plan**: a building drawn floor by floor, each unit coloured by rent state. Colour is used only for rent and repair state. The rest of the UI stays quiet: one typeface (Schibsted Grotesk), slate ink, cool stone canvas, and brass for the key-tag accent.
-- Motion responds to actions:
+- Motion is quiet and answers what you do:
+  - Each page settles in once when you move between sections.
+  - Dashboard bars grow in on arrival.
+  - Save buttons show a spinner without changing width.
+  - Paying rent ends on a check mark.
+  - Building cells lift slightly under the pointer.
   - Buttons react the moment they're pressed.
   - Dialogs leave the way they came in.
   - On phones every dialog is a bottom sheet you can flick down to close. It follows the finger, resists being pulled up, and uses velocity to decide whether to close.
 - Accessibility:
   - 44px touch targets on touch screens, and visible keyboard focus.
+  - Text and badge colours meet WCAG AA contrast.
   - Reduced-motion, reduced-transparency and high-contrast modes are all honoured.
   - Layouts are tested at 375px.
 
