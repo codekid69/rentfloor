@@ -21,8 +21,11 @@ export default async function ManagerLayout({ children }: { children: React.Reac
   const badges = { "/rent": b?.overdue ?? 0, "/maintenance": b?.urgent ?? 0 };
 
   return (
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[232px_1fr]">
-      <aside className="hidden border-r border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:p-4">
+    // Sidebar and phone header are position: fixed, not sticky. A dialog locks scrolling by putting
+    // overflow: hidden on <body>, which turns body into the sticky containing scroller; sticky
+    // chrome then falls back to its in-flow spot and scrolls away while a dialog is open.
+    <div className="min-h-dvh">
+      <aside className="hidden border-r border-line bg-canvas lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-[232px] lg:flex-col lg:gap-6 lg:overflow-y-auto lg:p-4">
         <Link href="/dashboard" className="px-2 pt-1"><Logo /></Link>
         <SideNav badges={badges} />
         <div className="mt-auto flex items-center gap-2.5 rounded-lg px-2 py-2">
@@ -32,14 +35,14 @@ export default async function ManagerLayout({ children }: { children: React.Reac
             <p className="text-xs text-ink-3">Property manager</p>
           </div>
           <form action={logout}>
-            <button className="rounded-md p-1.5 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Sign out" title="Sign out">
+            <button className="press rounded-md p-1.5 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Sign out" title="Sign out">
               <LogOut className="size-4" />
             </button>
           </form>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between chrome-canvas border-b border-line px-4 lg:hidden">
+      <header className="chrome-canvas fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line px-4 lg:hidden">
         <Link href="/dashboard"><Logo /></Link>
         <form action={logout}>
           <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-ink-2 hover:bg-sunken">
@@ -49,7 +52,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
         </form>
       </header>
 
-      <div className="min-w-0">
+      <div className="min-w-0 pt-14 lg:pt-0 lg:pl-[232px]">
         {s.demo && <DemoBanner />}
         <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">{children}</main>
       </div>
