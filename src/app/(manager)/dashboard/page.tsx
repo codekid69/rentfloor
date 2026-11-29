@@ -7,7 +7,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Empty, Panel } from "@/components/ui/page";
 import { requireManager } from "@/lib/auth";
 import { getDashboard, listProperties } from "@/lib/data";
-import { cn, daysBetween, fmtDate, fmtPeriod, inr } from "@/lib/utils";
+import { cn, daysBetween, plural, fmtDate, fmtPeriod, inr } from "@/lib/utils";
 
 export const metadata = { title: "Overview" };
 
@@ -77,7 +77,7 @@ export default async function Dashboard() {
             </>
           );
           const cls = cn("block p-4 sm:p-5", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line lg:border-t-0", i === 2 && "lg:border-l");
-          return k.href ? <Link key={k.label} href={k.href} className={cn(cls, "hover:bg-canvas")}>{inner}</Link> : <div key={k.label} className={cls}>{inner}</div>;
+          return k.href ? <Link key={k.label} href={k.href} className={cn(cls, "hover:bg-canvas focus-visible:-outline-offset-2")}>{inner}</Link> : <div key={k.label} className={cls}>{inner}</div>;
         })}
       </section>
 
@@ -90,11 +90,11 @@ export default async function Dashboard() {
                   <li key={o.charge_id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{o.tenant_name}</p>
-                      <p className="truncate text-[13px] text-ink-3">{fmtPeriod(o.period)}, {o.property_name} {o.unit_label}</p>
+                      <p className="flex min-w-0 gap-1 text-[13px] text-ink-3"><span className="shrink-0">{fmtPeriod(o.period)},</span><span className="shrink-0 font-medium text-ink-2">{o.unit_label}</span><span className="truncate">{o.property_name}</span></p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold num">{inr(o.amount - o.paid)}</p>
-                      <p className="text-xs text-brick num">{daysBetween(o.due_date, today)} days late</p>
+                      <p className="text-xs text-brick num">{plural(daysBetween(o.due_date, today), "day")} late</p>
                     </div>
                     <PaymentDialog trigger={<Button size="sm" variant="secondary">Record<span className="max-sm:hidden"> payment</span></Button>} charge={{ id: o.charge_id, period: o.period, amount: o.amount, paid: o.paid, tenant_name: o.tenant_name, unit_label: o.unit_label, property_name: o.property_name }} />
                   </li>
@@ -104,12 +104,12 @@ export default async function Dashboard() {
           </Panel>
 
           <Panel title="Buildings" action={<PlanLegend />}>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {props.map((p) => (
                 <div key={p.id}>
                   <Link href={`/properties/${p.id}`} className="group mb-2.5 flex items-baseline justify-between gap-2">
-                    <span className="truncate font-medium group-hover:underline">{p.name}</span>
-                    <span className="shrink-0 text-xs text-ink-3">{p.city}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium group-hover:underline" title={p.name}>{p.name}</span>
+                    <span className="max-w-[40%] min-w-0 truncate text-xs text-ink-3">{p.city}</span>
                   </Link>
                   <StackingPlan property={p} compact />
                 </div>
@@ -163,7 +163,7 @@ export default async function Dashboard() {
                           <p className="truncate font-medium">{l.tenant_name}</p>
                           <p className="truncate text-[13px] text-ink-3">Ends {fmtDate(l.end_date)}, {l.property_name} {l.unit_label}</p>
                         </div>
-                        <span className={cn("shrink-0 text-sm num", d <= 30 ? "font-medium text-brick" : "text-ink-2")}>{d < 0 ? "Ended" : `${d} days`}</span>
+                        <span className={cn("shrink-0 text-sm num", d <= 30 ? "font-medium text-brick" : "text-ink-2")}>{d < 0 ? "Ended" : d === 0 ? "Today" : plural(d, "day")}</span>
                         <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden />
                       </Link>
                     </li>

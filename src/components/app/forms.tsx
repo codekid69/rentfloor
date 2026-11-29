@@ -24,9 +24,9 @@ export function PropertyDialog({ property, trigger }: { property?: Prop; trigger
       trigger={trigger ?? <Button><Plus />Add property</Button>}
     >
       {property && <input type="hidden" name="id" value={property.id} />}
-      <Field label="Name"><Input name="name" required defaultValue={property?.name} placeholder="Lotus Residency" autoComplete="off" /></Field>
-      <Field label="Street address"><Input name="address" required defaultValue={property?.address} placeholder="B-14, Press Enclave Marg, Saket" /></Field>
-      <Field label="City"><Input name="city" required defaultValue={property?.city} placeholder="New Delhi" /></Field>
+      <Field label="Name"><Input name="name" required maxLength={80} defaultValue={property?.name} placeholder="Lotus Residency" autoComplete="off" /></Field>
+      <Field label="Street address"><Input name="address" required maxLength={200} defaultValue={property?.address} placeholder="B-14, Press Enclave Marg, Saket" /></Field>
+      <Field label="City"><Input name="city" required maxLength={60} defaultValue={property?.city} placeholder="New Delhi" /></Field>
     </ActionDialog>
   );
 }
@@ -58,12 +58,12 @@ export function UnitDialog({ propertyId, unit }: { propertyId: string; unit?: Un
       <input type="hidden" name="propertyId" value={propertyId} />
       {unit && <input type="hidden" name="id" value={unit.id} />}
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Unit number"><Input name="label" required defaultValue={unit?.label} placeholder="304" /></Field>
+        <Field label="Unit number"><Input name="label" required maxLength={20} defaultValue={unit?.label} placeholder="304" /></Field>
         <Field label="Floor" hint="0 is ground floor"><Input name="floor" type="number" inputMode="numeric" required defaultValue={unit?.floor ?? 0} min={-2} max={80} /></Field>
         <Field label="Bedrooms"><Input name="bedrooms" type="number" inputMode="numeric" required defaultValue={unit?.bedrooms ?? 2} min={0} max={10} /></Field>
         <Field label="Area (sq ft)"><Input name="areaSqft" type="number" inputMode="numeric" defaultValue={unit?.area_sqft ?? ""} placeholder="1100" /></Field>
       </div>
-      <Field label="Asking rent per month (₹)"><Input name="marketRent" type="number" inputMode="numeric" required defaultValue={unit?.market_rent} placeholder="32000" min={0} /></Field>
+      <Field label="Asking rent per month (₹)"><Input name="marketRent" type="number" inputMode="numeric" required defaultValue={unit?.market_rent} placeholder="32000" min={0} max={10000000} /></Field>
     </ActionDialog>
   );
 }
@@ -94,7 +94,7 @@ export function TenantDialog({ tenant }: { tenant?: TenantT }) {
         : <Button><Plus />Add tenant</Button>}
     >
       {tenant && <input type="hidden" name="id" value={tenant.id} />}
-      <Field label="Full name"><Input name="name" required defaultValue={tenant?.name} autoComplete="off" /></Field>
+      <Field label="Full name"><Input name="name" required maxLength={80} defaultValue={tenant?.name} autoComplete="off" /></Field>
       <Field label="Email"><Input name="email" type="email" required defaultValue={tenant?.email} autoComplete="off" spellCheck={false} /></Field>
       <Field label="Phone"><Input name="phone" type="tel" inputMode="tel" defaultValue={tenant?.phone ?? ""} placeholder="+91 98110 24567" /></Field>
     </ActionDialog>
@@ -128,7 +128,7 @@ export function LeaseDialog({ units, tenants, unitId, tenantId, trigger }: {
   return (
     <ActionDialog wide title="New lease" description="Rent is charged monthly from the start month until the lease ends."
       action={createLease} submitLabel="Create lease" trigger={trigger ?? <Button variant="secondary"><Plus />New lease</Button>}>
-      {blocked ? <p className="rounded-lg bg-amber-soft px-3 py-2 text-sm text-amber">{blocked}</p> : null}
+      {blocked ? <p className="rounded-lg bg-amber-soft px-3 py-2 text-sm text-amber-ink">{blocked}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Unit">
           <Select name="unitId" required value={unit} onChange={(e) => {
@@ -137,7 +137,7 @@ export function LeaseDialog({ units, tenants, unitId, tenantId, trigger }: {
             if (u) setRent(String(u.market_rent));
           }}>
             <option value="" disabled>Pick a vacant unit</option>
-            {vacant.map((u) => <option key={u.id} value={u.id}>{u.property_name}, {u.label}</option>)}
+            {vacant.map((u) => <option key={u.id} value={u.id}>{u.label}, {u.property_name}</option>)}
           </Select>
         </Field>
         <Field label="Tenant">
@@ -148,8 +148,8 @@ export function LeaseDialog({ units, tenants, unitId, tenantId, trigger }: {
         </Field>
         <Field label="Start date"><Input name="startDate" type="date" required defaultValue={today} /></Field>
         <Field label="End date"><Input name="endDate" type="date" required defaultValue={nextYear} /></Field>
-        <Field label="Monthly rent (₹)"><Input name="monthlyRent" type="number" inputMode="numeric" required min={1} value={rent} onChange={(e) => setRent(e.target.value)} /></Field>
-        <Field label="Security deposit (₹)"><Input name="deposit" type="number" inputMode="numeric" required min={0} defaultValue={rent ? Number(rent) * 2 : ""} key={rent} /></Field>
+        <Field label="Monthly rent (₹)"><Input name="monthlyRent" type="number" inputMode="numeric" required min={1} max={10000000} value={rent} onChange={(e) => setRent(e.target.value)} /></Field>
+        <Field label="Security deposit (₹)"><Input name="deposit" type="number" inputMode="numeric" required min={0} defaultValue={rent ? Math.min(Number(rent) * 2, 10_000_000) : ""} max={10000000} key={rent} /></Field>
         <Field label="Rent due on day" hint="Day of the month, 1 to 28"><Input name="dueDay" type="number" inputMode="numeric" required min={1} max={28} defaultValue={5} /></Field>
       </div>
     </ActionDialog>
@@ -200,10 +200,11 @@ export function PaymentDialog({ charge, trigger }: {
 export function RequestDialog({ units }: { units: UnitOpt[] }) {
   return (
     <ActionDialog title="Log a repair" action={createRequest} submitLabel="Log repair" trigger={<Button><Plus />Log repair</Button>}>
+      {!units.length && <p className="rounded-lg bg-amber-soft px-3 py-2 text-sm text-amber-ink">Add a property and its units first, then log repairs against a unit.</p>}
       <Field label="Unit">
         <Select name="unitId" required defaultValue="">
           <option value="" disabled>Pick a unit</option>
-          {units.map((u) => <option key={u.id} value={u.id}>{u.property_name}, {u.label}</option>)}
+          {units.map((u) => <option key={u.id} value={u.id}>{u.label}, {u.property_name}</option>)}
         </Select>
       </Field>
       <Field label="What needs fixing"><Input name="title" required placeholder="Bathroom tap is leaking" /></Field>

@@ -19,6 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster
           position="bottom-right"
+          // Toasts sit above the phone/tablet tab bar (visible below 1024px); globals.css restores
+          // the normal offset on desktop.
+          offset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
           mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
           style={{ "--normal-bg": "var(--surface)", "--normal-border": "var(--line)", "--normal-text": "var(--ink)", "--border-radius": "12px" } as React.CSSProperties}
           toastOptions={{

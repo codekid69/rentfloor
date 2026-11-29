@@ -5,6 +5,7 @@ import {
   DeletePropertyDialog, DeleteUnitDialog, EndLeaseDialog, LeaseDialog, PropertyDialog, UnitDialog,
 } from "@/components/app/forms";
 import { PlanLegend, StackingPlan } from "@/components/app/stacking-plan";
+import { UnitHashFocus } from "@/components/app/unit-hash-focus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, Panel } from "@/components/ui/page";
@@ -23,6 +24,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
+      <UnitHashFocus />
       <Link href="/properties" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-2 hover:text-ink"><ChevronLeft className="size-4" />Properties</Link>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
@@ -60,10 +62,10 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
         {units.length ? (
           <ul className="divide-y divide-line">
             {units.map((u) => (
-              <li key={u.id} id={`unit-${u.id}`} className="scroll-mt-20 grid gap-3 px-4 py-4 target:bg-brass-soft sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-center sm:px-5">
-                <div>
-                  <p className="text-lg font-semibold num">{u.label}</p>
-                  <p className="text-xs text-ink-3">{u.bedrooms ? `${u.bedrooms} BHK` : "Studio"}{u.area_sqft ? `, ${u.area_sqft} sq ft` : ""}</p>
+              <li key={u.id} id={`unit-${u.id}`} className="grid scroll-mt-20 gap-3 px-4 py-4 transition-colors duration-700 data-[active-unit]:bg-brass-soft sm:grid-cols-[minmax(88px,11rem)_minmax(0,1fr)_auto] sm:items-center sm:px-5">
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-semibold num" title={u.label}>{u.label}</p>
+                  <p className="text-xs text-ink-3">{u.bedrooms ? `${u.bedrooms} BHK` : "Studio"}{u.area_sqft ? `, ${u.area_sqft}\u00a0sq\u00a0ft` : ""}</p>
                 </div>
                 <div className="min-w-0">
                   {u.lease_id ? (

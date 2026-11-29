@@ -7,7 +7,7 @@ import { ChargeBadge, PriorityMark, RequestBadge } from "@/components/ui/badge";
 import { Empty, Panel } from "@/components/ui/page";
 import { requireTenant } from "@/lib/auth";
 import { getTenantHome } from "@/lib/data";
-import { daysBetween, fmtDate, fmtPeriod, inr } from "@/lib/utils";
+import { daysBetween, plural, fmtDate, fmtPeriod, inr } from "@/lib/utils";
 import { PayDialog, RaiseRequestDialog } from "./tenant-forms";
 
 export const metadata = { title: "My home" };
@@ -49,7 +49,7 @@ export default async function Portal() {
                     <p className="text-sm text-ink-2">{unpaid.length > 1 ? `You owe for ${unpaid.length} months` : `Rent for ${fmtPeriod(next.period)}`}</p>
                     <p className="mt-1 text-[40px] leading-none font-semibold tracking-[-0.03em] num">{inr(owed)}</p>
                     <p className={`mt-2 text-sm num ${next.status === "overdue" ? "text-brick" : "text-ink-2"}`}>
-                      {next.status === "overdue" ? `Overdue since ${fmtDate(next.due_date)}, ${daysBetween(next.due_date, today)} days late` : `Due on ${fmtDate(next.due_date)}`}
+                      {next.status === "overdue" ? `Overdue since ${fmtDate(next.due_date)}, ${plural(daysBetween(next.due_date, today), "day")} late` : `Due on ${fmtDate(next.due_date)}`}
                     </p>
                   </div>
                   <PayDialog charge={next} big />

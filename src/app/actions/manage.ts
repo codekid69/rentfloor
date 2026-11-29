@@ -12,7 +12,8 @@ import {
 
 const id = z.string().regex(uuid, "Invalid id.");
 const money = (label: string) => z.coerce.number({ message: `${label} must be a number.` })
-  .int(`${label} must be a whole number of rupees.`).min(0, `${label} cannot be negative.`).max(10_000_000);
+  .int(`${label} must be a whole number of rupees.`).min(0, `${label} cannot be negative.`)
+  .max(10_000_000, `${label} can be at most ₹1,00,00,000.`);
 const isoDate = (label: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, `Pick a ${label}.`);
 const optional = (s: z.ZodString) => z.preprocess((v) => (v === "" ? undefined : v), s.optional());
 
@@ -24,9 +25,9 @@ const done = (message: string, ...paths: string[]): FormState => {
 /* -------------------------------- properties -------------------------------- */
 
 const propertySchema = z.object({
-  name: z.string().trim().min(2, "Give the property a name.").max(80),
-  address: z.string().trim().min(4, "Enter the street address.").max(200),
-  city: z.string().trim().min(2, "Enter the city.").max(60),
+  name: z.string().trim().min(2, "Give the property a name.").max(80, "Keep the name under 80 characters."),
+  address: z.string().trim().min(4, "Enter the street address.").max(200, "Keep the address under 200 characters."),
+  city: z.string().trim().min(2, "Enter the city.").max(60, "Keep the city under 60 characters."),
 });
 
 export async function saveProperty(_: FormState, form: FormData): Promise<FormState> {
@@ -57,10 +58,10 @@ export async function deleteProperty(_: FormState, form: FormData): Promise<Form
 /* ----------------------------------- units ----------------------------------- */
 
 const unitSchema = z.object({
-  label: z.string().trim().min(1, "Enter a unit number, like 101 or A-2.").max(20),
-  floor: z.coerce.number().int().min(-2).max(80),
-  bedrooms: z.coerce.number().int().min(0).max(10),
-  areaSqft: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().min(50).max(100000).nullable()),
+  label: z.string().trim().min(1, "Enter a unit number, like 101 or A-2.").max(20, "Keep the unit number under 20 characters."),
+  floor: z.coerce.number({ message: "Floor must be a number." }).int("Floor must be a whole number.").min(-2, "Floor can be -2 (basement) to 80.").max(80, "Floor can be -2 (basement) to 80."),
+  bedrooms: z.coerce.number({ message: "Bedrooms must be a number." }).int("Bedrooms must be a whole number.").min(0, "Bedrooms can be 0 to 10.").max(10, "Bedrooms can be 0 to 10."),
+  areaSqft: z.preprocess((v) => (v === "" ? null : v), z.coerce.number({ message: "Area must be a number." }).int("Area must be a whole number.").min(50, "Area must be at least 50 sq ft.").max(100000, "Area can be at most 1,00,000 sq ft.").nullable()),
   marketRent: money("Rent"),
 });
 
@@ -101,7 +102,7 @@ export async function deleteUnit(_: FormState, form: FormData): Promise<FormStat
 /* ---------------------------------- tenants ---------------------------------- */
 
 const tenantSchema = z.object({
-  name: z.string().trim().min(2, "Enter the tenant's full name.").max(80),
+  name: z.string().trim().min(2, "Enter the tenant's full name.").max(80, "Keep the name under 80 characters."),
   email: z.string().trim().toLowerCase().email("Enter a valid email. The tenant uses it to sign in."),
   phone: optional(z.string().trim().regex(/^[+\d][\d\s-]{7,15}$/, "Enter a valid phone number.")),
 });

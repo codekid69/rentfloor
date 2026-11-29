@@ -43,7 +43,7 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
                       {t.name}
                       {t.has_login && <Badge tone="brass">Uses portal</Badge>}
                     </p>
-                    <p className="truncate text-[13px] text-ink-3">{t.email}{t.phone ? `, ${t.phone}` : ""}</p>
+                    <p className="flex min-w-0 flex-wrap gap-x-1 text-[13px] text-ink-3"><span className="min-w-0 max-w-full truncate" title={t.email}>{t.email}{t.phone ? "," : ""}</span>{t.phone && <span className="shrink-0">{t.phone}</span>}</p>
                   </div>
                 </div>
                 <div className="col-span-2 min-w-0 pl-12 text-sm md:col-span-1 md:pl-0">

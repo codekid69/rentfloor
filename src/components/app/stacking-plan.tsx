@@ -25,15 +25,17 @@ export function StackingPlan({ property, compact, linkUnits = true }: { property
   const width = Math.max(...floors.map((f) => property.units.filter((u) => u.floor === f).length), 1);
   let i = 0;
   return (
-    <div className="grid gap-1.5" role="list" aria-label={`Units in ${property.name}`}>
+    // Cells never shrink below 2.75rem; a very wide floor scrolls sideways instead of crushing labels.
+    <div className="-m-1 overflow-x-auto p-1">
+    <div className="grid min-w-fit gap-1.5" role="list" aria-label={`Units in ${property.name}`}>
       {floors.map((f) => (
         <div key={f} className="flex items-stretch gap-1.5">
           <span className="w-5 shrink-0 self-center text-right text-[11px] font-medium text-ink-3 num" aria-hidden>{floorName(f)}</span>
-          <div className="grid flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }}>
+          <div className="grid flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${width}, minmax(2.75rem, 1fr))` }}>
             {property.units.filter((u) => u.floor === f).map((u) => {
               const body = (
                 <>
-                  <span className="block font-semibold num">{u.label}</span>
+                  <span className="block truncate font-semibold num">{u.label}</span>
                   {!compact && (
                     <span className={cn("block truncate text-[11px]", u.state === "overdue" ? "text-white/85" : "opacity-80")}>
                       {u.tenant_name ? u.tenant_name.split(" ")[0] : "Vacant"}
@@ -41,24 +43,25 @@ export function StackingPlan({ property, compact, linkUnits = true }: { property
                   )}
                 </>
               );
-              const cls = cn("plan-cell block min-w-0 rounded-md border px-2 text-xs leading-tight", compact ? "py-1.5" : "py-2", cell[u.state]);
+              const cls = cn("plan-cell block min-w-0 overflow-hidden rounded-md border px-2 text-xs leading-tight", compact ? "py-1.5" : "py-2", cell[u.state]);
               const label = `Unit ${u.label}, ${u.tenant_name ?? "no tenant"}, ${stateLabel[u.state]}`;
               const style = { animationDelay: `${Math.min(i++ * 18, 400)}ms` };
               return linkUnits ? (
                 <div key={u.id} role="listitem" className="min-w-0">
-                  <Link href={`/properties/${property.id}#unit-${u.id}`} aria-label={label} style={style}
+                  <Link href={`/properties/${property.id}#unit-${u.id}`} aria-label={label} title={u.label} style={style}
                     className={cn(cls, "h-full transition-[translate,box-shadow,filter] duration-150 ease-out hover:-translate-y-px hover:shadow-[var(--shadow-lift)] hover:brightness-[0.97] focus-visible:-translate-y-px active:translate-y-0 active:duration-75 motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0")}>
                     {body}
                   </Link>
                 </div>
               ) : (
-                <div key={u.id} role="listitem" className={cls} aria-label={label} style={style}>{body}</div>
+                <div key={u.id} role="listitem" className={cls} aria-label={label} title={u.label} style={style}>{body}</div>
               );
             })}
           </div>
         </div>
       ))}
       <div className="ml-6.5 h-1 rounded-full bg-ink/80" aria-hidden />
+    </div>
     </div>
   );
 }

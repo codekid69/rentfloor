@@ -53,22 +53,22 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ s
       <Panel flush>
         {rows.length ? (
           <>
-            <div className="hidden grid-cols-[100px_minmax(0,1.4fr)_100px_110px_110px_110px_150px] gap-4 border-b border-line px-5 py-2.5 text-xs font-medium text-ink-3 lg:grid">
+            <div className="hidden grid-cols-[100px_minmax(0,1.4fr)_100px_110px_110px_110px_150px] gap-4 border-b border-line px-5 py-2.5 text-xs font-medium text-ink-3 xl:grid">
               <span>Month</span><span>Tenant</span><span>Due on</span><span className="text-right">Rent</span><span className="text-right">Received</span><span>Status</span><span />
             </div>
             <ul className="divide-y divide-line">
               {rows.map((r) => (
-                <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-5 lg:grid-cols-[100px_minmax(0,1.4fr)_100px_110px_110px_110px_150px]">
-                  <span className="order-2 text-[13px] text-ink-3 lg:order-none lg:text-sm lg:text-ink">{fmtPeriod(r.period)}</span>
-                  <div className="order-1 min-w-0 lg:order-none">
+                <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-5 xl:grid-cols-[100px_minmax(0,1.4fr)_100px_110px_110px_110px_150px]">
+                  <span className="order-2 text-[13px] text-ink-3 xl:order-none xl:text-sm xl:text-ink">{fmtPeriod(r.period)}</span>
+                  <div className="order-1 min-w-0 xl:order-none">
                     <p className="truncate font-medium">{r.tenant_name}</p>
-                    <p className="truncate text-[13px] text-ink-3">{r.property_name} {r.unit_label}</p>
+                    <p className="flex min-w-0 gap-1 text-[13px] text-ink-3"><span className="shrink-0 font-medium text-ink-2">{r.unit_label}</span><span className="truncate">{r.property_name}</span></p>
                   </div>
-                  <span className="hidden text-sm text-ink-2 lg:block num">{fmtDate(r.due_date)}</span>
-                  <span className="order-1 text-right font-semibold num lg:order-none lg:font-normal">{inr(r.amount)}</span>
-                  <span className={cn("hidden text-right text-sm num lg:block", r.paid === 0 && "text-ink-3")}>{r.paid ? inr(r.paid) : "None"}</span>
-                  <span className="order-2 justify-self-end lg:order-none lg:justify-self-start"><ChargeBadge status={r.status} /></span>
-                  <div className="order-3 col-span-2 flex justify-end lg:order-none lg:col-span-1">
+                  <span className="hidden text-sm text-ink-2 xl:block num">{fmtDate(r.due_date)}</span>
+                  <span className="order-1 text-right font-semibold num xl:order-none xl:font-normal">{inr(r.amount)}</span>
+                  <span className={cn("hidden text-right text-sm num xl:block", r.paid === 0 && "text-ink-3")}>{r.paid ? inr(r.paid) : "None"}</span>
+                  <span className="order-2 justify-self-end xl:order-none xl:justify-self-start"><ChargeBadge status={r.status} /></span>
+                  <div className="order-3 col-span-2 flex justify-end xl:order-none xl:col-span-1">
                     {r.status !== "paid"
                       ? <PaymentDialog charge={r} />
                       : <span className="text-xs text-ink-3">Paid {r.last_paid_on ? fmtDate(r.last_paid_on) : ""}</span>}
@@ -83,9 +83,14 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ s
             </div>
           </>
         ) : (
-          <Empty
-            title={status === "overdue" ? "Nothing overdue" : status === "unpaid" ? "All rent is paid" : "No rent charges here"}
-            body={status === "all" ? "Charges appear once a lease is active." : "Change the filter to see other months or statuses."} />
+          !periods.length ? (
+            <Empty title="No rent yet" body="Rent is charged every month once a lease is active. Add a tenant and start a lease to begin."
+              action={<Link href="/tenants" className="text-sm font-medium underline underline-offset-2">Go to tenants</Link>} />
+          ) : (
+            <Empty
+              title={status === "overdue" ? "Nothing overdue" : status === "unpaid" ? "All rent is paid" : "No rent charges here"}
+              body={status === "all" ? "No charges for this month." : "Change the filter to see other months or statuses."} />
+          )
         )}
       </Panel>
     </>

@@ -66,7 +66,17 @@ html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   touch-action: manipulation; /* no double-tap zoom wait on taps */
+  /* Keyboard focus and anchors never land under the fixed phone header or tab bar. */
+  scroll-padding-top: 4rem;
+  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
+@media (min-width: 1024px) { html { scroll-padding-top: 1rem; scroll-padding-bottom: 1rem; } }
+/* With overflow-x: clip on html, the dialog scroll lock cannot remove the page scrollbar, yet it
+   still adds a scrollbar-width margin to body, shifting content 7.5px on classic scrollbars. The
+   scrollbar stays, so cancel the margin (the lock still blocks wheel and touch scrolling). */
+html body[data-scroll-locked] { margin-right: 0 !important; }
+h1, h2, h3, p, dd, li, td { overflow-wrap: anywhere; }
+@media (min-width: 1024px) { [data-sonner-toaster] { --offset-bottom: 24px !important; } }
 body {
   overflow-x: clip;
   background: var(--canvas);
