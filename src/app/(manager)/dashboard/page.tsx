@@ -90,7 +90,7 @@ export default async function Dashboard() {
                   <li key={o.charge_id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{o.tenant_name}</p>
-                      <p className="flex min-w-0 gap-1 text-[13px] text-ink-3"><span className="shrink-0">{fmtPeriod(o.period)},</span><span className="shrink-0 font-medium text-ink-2">{o.unit_label}</span><span className="truncate">{o.property_name}</span></p>
+                      <p className="flex min-w-0 gap-1 overflow-hidden text-[13px] text-ink-3"><span className="shrink-0">{fmtPeriod(o.period)},</span><span className="min-w-0 max-w-[65%] truncate font-medium text-ink-2" title={o.unit_label}>{o.unit_label}</span><span className="min-w-0 flex-1 truncate">{o.property_name}</span></p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold num">{inr(o.amount - o.paid)}</p>

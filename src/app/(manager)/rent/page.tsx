@@ -62,7 +62,7 @@ export default async function Rent({ searchParams }: { searchParams: Promise<{ s
                   <span className="order-2 text-[13px] text-ink-3 xl:order-none xl:text-sm xl:text-ink">{fmtPeriod(r.period)}</span>
                   <div className="order-1 min-w-0 xl:order-none">
                     <p className="truncate font-medium">{r.tenant_name}</p>
-                    <p className="flex min-w-0 gap-1 text-[13px] text-ink-3"><span className="shrink-0 font-medium text-ink-2">{r.unit_label}</span><span className="truncate">{r.property_name}</span></p>
+                    <p className="flex min-w-0 gap-1 overflow-hidden text-[13px] text-ink-3"><span className="min-w-0 max-w-[65%] truncate font-medium text-ink-2" title={r.unit_label}>{r.unit_label}</span><span className="min-w-0 flex-1 truncate">{r.property_name}</span></p>
                   </div>
                   <span className="hidden text-sm text-ink-2 xl:block num">{fmtDate(r.due_date)}</span>
                   <span className="order-1 text-right font-semibold num xl:order-none xl:font-normal">{inr(r.amount)}</span>

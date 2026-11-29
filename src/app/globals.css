@@ -85,7 +85,8 @@ body {
 }
 .num { font-variant-numeric: lining-nums; }
 
-:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; transition: none; }
+/* In the base layer so per-element utilities (e.g. an inset ring inside overflow-hidden) can override it. */
+@layer base { :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; transition: none; } }
 button:not(:disabled), [role="button"], summary, label:has(> input[type="radio"]) { cursor: pointer; }
 
 /* Press feedback lands on pointer-down, instantly (Apple: respond on press, not release). */
